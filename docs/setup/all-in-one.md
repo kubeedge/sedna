@@ -17,6 +17,26 @@ The script builds for the host's architecture, `amd64` or `arm64`. On an arm64 h
     bash scripts/installation/build-allinone-image.sh
   ```
 
+#### Build and use a custom node image
+
+Run both scripts from the repository root. Set `NODE_IMAGE` to tag the build output
+and pass the same tag as `ALLINONE_NODE_IMAGE` when installing:
+
+  ```bash
+  node_image=sedna-allinone-node:local
+  NODE_IMAGE="$node_image" bash scripts/installation/build-allinone-image.sh
+  ALLINONE_NODE_IMAGE="$node_image" CLUSTER_NAME=sedna-custom bash scripts/installation/all-in-one.sh
+  ```
+
+The image must match the deployment host's architecture. If you use a different
+KubeEdge version, set `KUBEEDGE_VERSION` to the same explicit version for both
+commands so the image's `keadm` matches the version the installer deploys.
+The installer uses the image for new Kind control-plane and cloud worker nodes
+and for new edge containers. Choose an unused `CLUSTER_NAME` to avoid reusing
+nodes created with a previous image.
+
+#### Publish a multi-arch node image
+
 To publish a multi-arch tag, which `docker pull` resolves to the host's architecture, build each architecture under its own tag, push both and join them:
 
   ```bash
@@ -58,7 +78,7 @@ Advanced options:
 |KUBEEDGE_VERSION    | The KubeEdge version to be installed; `latest` for the latest release. Other versions need a node image with a matching `keadm` |v1.21.0|
 |CLUSTER_NAME       | The all-in-one cluster name| sedna-mini|
 |FORCE_INSTALL_SEDNA       | If 'true', force to reinstall Sedna|false|
-|NODE_IMAGE       | Custom node image| kubeedge/sedna-allinone-node:v1.30.0|
+|ALLINONE_NODE_IMAGE | Image for newly created Kind nodes and edge containers | kubeedge/sedna-allinone-node:v1.30.0 |
 |REUSE_EDGE_CONTAINER      | Whether reuse edge node containers or not|true|
 |EDGEMESH_VERSION      | The EdgeMesh release whose helm chart is installed|v1.17.0|
 |EDGEMESH_CHART      | The EdgeMesh helm chart: a URL, downloaded with up to 5 attempts, or a local `.tgz` file for hosts with a slow or no connection to GitHub|the chart of `EDGEMESH_VERSION`|
@@ -69,6 +89,9 @@ Clean all-in-one Sedna:
   ```bash
   curl https://raw.githubusercontent.com/kubeedge/sedna/main/scripts/installation/all-in-one.sh | bash /dev/stdin clean
   ```
+
+If you used a custom `CLUSTER_NAME`, pass the same value when cleaning. For the
+example above, run `CLUSTER_NAME=sedna-custom bash scripts/installation/all-in-one.sh clean`.
 
 A cluster created with the former node image (`v1.21.1`, KubeEdge up to v1.14) cannot be reused: clean it before creating one with the current defaults.
 

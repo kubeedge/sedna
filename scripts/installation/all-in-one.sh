@@ -39,7 +39,7 @@
 # CLUSTER_NAME          | optional | The all-in-one cluster name, default 'sedna-mini'
 # NO_INSTALL_SEDNA      | optional | If 'false', install Sedna, else no install, default false.
 # FORCE_INSTALL_SEDNA   | optional | If 'true', force reinstall Sedna, default false.
-# NODE_IMAGE            | optional | Custom node image
+# ALLINONE_NODE_IMAGE   | optional | Image for new Kind nodes and edge containers
 # REUSE_EDGE_CONTAINER  | optional | Whether reuse edge node containers or not, default is true
 
 set -o errexit
