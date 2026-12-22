@@ -96,9 +96,9 @@ class FileOps:
         if isinstance(target, str):
             target = [target]
         for path in set(target):
-            args = str(path).split(os.path.sep)
-            if len(args) < 2:
+            if not path:
                 continue
+            args = str(path).split(os.path.sep)
             if not args[0]:
                 args[0] = os.path.sep
             _path = cls.join_path(*args)
