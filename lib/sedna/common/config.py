@@ -49,7 +49,7 @@ def _url2dict(arg):
             raw_dict = json.load(f)
     else:
         try:
-            raw_dict = json.loads(arg, encoding="utf-8")
+            raw_dict = json.loads(arg)
         except json.JSONDecodeError:
             raise Exception('config file must be yaml or py')
     return raw_dict
