@@ -520,6 +520,24 @@ function clean_edge() {
   clean_edgenodes
 }
 
+# install.sh is downloaded and piped into bash in one shot, so a single failed
+# download ends an install that has already built the cluster. Fetch it with the
+# same retries the EdgeMesh chart download uses, then run the saved copy.
+function run_sedna_install_script() {
+  local action=$1
+  run_in_control_plane bash -e -o pipefail -c "
+    install_script=/tmp/sedna-install.sh
+    for i in 1 2 3 4 5; do
+      curl -fsSL --connect-timeout 30 --max-time 180 -o \"\$install_script\" https://raw.githubusercontent.com/kubeedge/sedna/main/scripts/installation/install.sh && break
+      echo \"downloading install.sh failed (attempt \$i/5), retrying\"
+      sleep 5
+    done
+    [ -s \"\$install_script\" ] || { echo 'cannot download install.sh, check the network and retry' >&2; exit 1; }
+    SEDNA_ACTION=$action SEDNA_VERSION=$SEDNA_VERSION bash \"\$install_script\"
+    rm -f \"\$install_script\"
+  "
+}
+
 function install_sedna() {
   if [[ "$NO_INSTALL_SEDNA" != "false" ]]; then
     return
@@ -532,16 +550,12 @@ function install_sedna() {
       log_info
       return
     fi
-    run_in_control_plane bash -e -o pipefail -c "
-    curl -fsSL https://raw.githubusercontent.com/kubeedge/sedna/main/scripts/installation/install.sh | SEDNA_ACTION=delete SEDNA_VERSION=$SEDNA_VERSION bash -
-  "
+    run_sedna_install_script delete
   fi
 
   log_info "Installing Sedna Control Components..."
 
-  run_in_control_plane bash -e -o pipefail -c "
-    curl -fsSL https://raw.githubusercontent.com/kubeedge/sedna/main/scripts/installation/install.sh | SEDNA_ACTION=create SEDNA_VERSION=$SEDNA_VERSION bash -
-  "
+  run_sedna_install_script create
 }
 
 function get_latest_version() {
